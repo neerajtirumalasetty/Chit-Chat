@@ -18,7 +18,18 @@ export default function MessageBubble({
 }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
+  const [reactionsBelow, setReactionsBelow] = useState(false);
   const containerRef = useRef(null);
+
+  const handleReactionToggle = () => {
+    if (!showReactions && containerRef.current) {
+      // Near the top of the list the upward picker would be clipped by the
+      // scroll container / hidden behind the header — flip it below instead.
+      const rect = containerRef.current.getBoundingClientRect();
+      setReactionsBelow(rect.top < 120);
+    }
+    setShowReactions((v) => !v);
+  };
 
   useEffect(() => {
     if (!showMenu && !showReactions) return;
@@ -74,7 +85,7 @@ export default function MessageBubble({
         <div className="flex items-end gap-1">
           {!isOwn && (
             <button
-              onClick={() => setShowReactions((v) => !v)}
+              onClick={handleReactionToggle}
               className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-opacity"
             >
               <MoreHorizontal size={14} />
@@ -147,7 +158,9 @@ export default function MessageBubble({
         )}
 
         {showReactions && (
-          <div className="absolute -top-9 bg-wa-panel dark:bg-wa-header-dark shadow-lg border border-wa-border dark:border-wa-border-dark rounded-full px-2 py-1 flex gap-1 z-10 animate-fade-in">
+          <div
+            className={`absolute ${reactionsBelow ? "top-full mt-1" : "-top-9"} bg-wa-panel dark:bg-wa-header-dark shadow-lg border border-wa-border dark:border-wa-border-dark rounded-full px-2 py-1 flex gap-1 z-10 animate-fade-in`}
+          >
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}
