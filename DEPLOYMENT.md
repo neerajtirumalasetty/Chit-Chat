@@ -60,9 +60,55 @@ One for `JWT_SECRET`, one for `JWT_REFRESH_SECRET`. Keep these somewhere safe.
    | `CLOUDINARY_API_KEY` | from Cloudinary dashboard |
    | `CLOUDINARY_API_SECRET` | from Cloudinary dashboard |
    | `CLIENT_URL` | leave blank for now — fill in after Step 5 |
+   | `REDIS_URL` | optional — see Step 4b |
+   | `RATE_LIMIT_MAX` | `300` (global requests / 15 min) |
+   | `AUTH_RATE_LIMIT_MAX` | `10` (register/login / 15 min) |
+   | `INSTANCE_ID` | `1` (change per replica when scaling — shows in health) |
 
 5. Click **Create Web Service**. Wait for the first deploy (3–5 min).
-6. Once live, test: `https://your-backend.onrender.com/api/health` should return `{"status":"ok"}`.
+6. Once live, test: `https://your-backend.onrender.com/api/health` should return
+   something like:
+
+   ```json
+   {
+     "status": "ok",
+     "db": "connected",
+     "redis": "not-configured",
+     "jobs": "inline",
+     "instance": "1",
+     "uptimeSeconds": 12,
+     "timestamp": "..."
+   }
+   ```
+
+   The health endpoint always returns 200 while the process is alive — it
+   *reports* what's connected instead of failing (a sleeping free-tier Atlas
+   cluster would otherwise cause a restart loop). `db: "connecting"` right
+   after boot is normal; it flips to `connected` within seconds.
+
+---
+
+## Step 4b — Redis via Render Key Value (optional, recommended)
+
+Redis unlocks the scaling features: shared presence with TTL, the Socket.io
+adapter (multi-instance), and the BullMQ notification queue. **The app runs
+fine without it** — it detects the missing `REDIS_URL` and switches to
+single-instance fallback mode automatically.
+
+1. Render dashboard → **New** → **Key Value** (free tier: 25 MB, 50 connections).
+2. **Create it in the same region as your web service** (e.g. Oregon) so the
+   internal connection string stays private and low-latency.
+3. Copy the **Internal Connection URL** (looks like
+   `redis://default:<password>@<host>:6379` — or `rediss://` if TLS is on;
+   the app handles both).
+4. Paste it into your backend service's `REDIS_URL` env var, then
+   **Manual Deploy → Deploy latest commit** (env changes don't hot-reload).
+5. Verify: `GET /api/health` should now show `"redis": "ready"` and
+   `"jobs": "queue"`.
+
+**If Redis is misconfigured the server still boots** — it logs the error and
+keeps running in fallback mode. Check the deploy logs if health shows
+`redis: "error"`.
 
 ---
 
@@ -107,6 +153,42 @@ Without this step, your frontend will get blocked by CORS on every API request.
 
 ---
 
+## Scaling to two instances (the proof it works)
+
+With Redis configured (Step 4b), running more than one backend instance is a
+dashboard click — no code changes:
+
+1. Render → your backend service → **Settings** → raise **Instance Count** to 2
+   (or duplicate the service as a second web service with `INSTANCE_ID=2`).
+2. Render's load balancer spreads traffic across both. Because the Socket.io
+   Redis adapter shares events and presence lives in Redis, a user connected
+   to instance #1 still receives messages sent via instance #2.
+3. **Verify:** hit `/api/health` a few times (or watch logs) — the `instance`
+   field alternates between `1` and `2`. Open two browsers, send messages, and
+   confirm delivery + presence dots work regardless of which instance each
+   socket landed on.
+
+**Benchmark it** (from your machine, against the deployed or local server):
+
+```bash
+cd backend
+# raise limits first if you go big: RATE_LIMIT_MAX / AUTH_RATE_LIMIT_MAX
+BASE_URL=https://your-backend.onrender.com npm run loadtest
+```
+
+The script registers throwaway users, sends messages with a configurable share
+of same-`clientId` retries (flaky-network simulation), and reports REST +
+socket-delivery latency percentiles plus a duplicate count. A pass means zero
+duplicates survived. Use it to put real numbers on your resume
+("p95 delivery latency X ms").
+
+> Note: run it against a throwaway environment — it creates real users and
+> messages. Delivery-latency numbers are most meaningful when the load-test
+> machine and server share a clock (localhost); against a remote server they
+> include network time.
+
+---
+
 ## Common issues
 
 **"CORS error" on login/register**
@@ -123,6 +205,17 @@ Without this step, your frontend will get blocked by CORS on every API request.
 
 **"Module not found" on first Render deploy**
 → Make sure the **Root Directory** in Render is set to `backend` (not the project root).
+
+**Health shows `redis: "error"` or logs show Redis connection refused**
+→ Wrong `REDIS_URL`, or the Key Value instance is in a different region (the
+internal URL only resolves within the same region). Recreate it in the same
+region and paste the Internal Connection URL again. The server keeps running
+in fallback mode meanwhile — check `/api/health` for `"redis"` and `"jobs"`.
+
+**Load test gets 429 (rate limited)**
+→ Raise `RATE_LIMIT_MAX` (global) and `AUTH_RATE_LIMIT_MAX` (register/login)
+in the Render env vars before big runs, then redeploy. Defaults are sized for
+manual testing, not load tests.
 
 ---
 

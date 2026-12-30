@@ -1,18 +1,24 @@
 import User from "../models/User.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
+// Escapes regex metacharacters so user input like ".*" or "(" can't build a
+// pathological pattern (ReDoS) or break the query.
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const searchUsers = asyncHandler(async (req, res) => {
   const { q } = req.query;
   if (!q || q.trim().length < 1) {
     return res.status(200).json({ success: true, users: [] });
   }
 
-  const regex = new RegExp(q.trim(), "i");
+  const regex = new RegExp(escapeRegex(q.trim()), "i");
+  // Search name and username only — email is private and must not be
+  // discoverable by strangers typing into a search box.
   const users = await User.find({
     _id: { $ne: req.user._id },
-    $or: [{ username: regex }, { fullName: regex }, { email: regex }],
+    $or: [{ username: regex }, { fullName: regex }],
   })
-    .select("fullName username email profilePic status lastSeen")
+    .select("fullName username profilePic status lastSeen")
     .limit(20);
 
   res.status(200).json({ success: true, users });

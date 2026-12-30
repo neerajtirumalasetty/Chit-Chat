@@ -60,12 +60,15 @@ const conversationSchema = new mongoose.Schema(
     },
 
     // Per-user settings (mute/archive/pin chat) keyed by userId.
+    // Every participant gets a row here — it's also where the unread badge
+    // count lives, so the $inc on message send has somewhere to land.
     userSettings: [
       {
         user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
         mutedUntil: { type: Date, default: null }, // null = not muted
         isArchived: { type: Boolean, default: false },
         isPinned: { type: Boolean, default: false },
+        unreadCount: { type: Number, default: 0, min: 0 },
       },
     ],
   },

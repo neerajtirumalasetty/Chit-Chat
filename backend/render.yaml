@@ -43,3 +43,29 @@ services:
       # e.g.: https://your-app.vercel.app
       - key: CLIENT_URL
         sync: false
+
+      # --- Redis (optional but recommended) ---
+      # Create a Render Key Value instance IN THE SAME REGION (oregon) so the
+      # internal connection string stays private and fast. Paste its
+      # "Internal Connection URL" here.
+      #
+      # What Redis unlocks (the app runs fine without it, in single-instance
+      # fallback mode):
+      #   - Socket.io Redis adapter  → scale to multiple instances
+      #   - Presence with TTL         → accurate online/offline across restarts
+      #   - BullMQ notification queue → background jobs + retries
+      - key: REDIS_URL
+        sync: false
+
+      # --- Rate limiting (optional) ---
+      # Raise these before running scripts/loadtest.js, e.g. AUTH_RATE_LIMIT_MAX=100
+      - key: RATE_LIMIT_MAX
+        value: "300"
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "10"
+
+      # --- Scaling (optional) ---
+      # Set INSTANCE_ID per replica (e.g. "1", "2") if you run more than one;
+      # it shows up in /api/health so you can verify traffic is spreading.
+      - key: INSTANCE_ID
+        value: "1"

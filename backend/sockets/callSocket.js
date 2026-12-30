@@ -1,19 +1,25 @@
-import { userRoom, isUserOnline } from "./chatSocket.js";
+import { userRoom } from "./chatSocket.js";
+import { isUserOnline } from "../services/presenceService.js";
 
 export const registerCallHandlers = (io, socket) => {
   const userId = String(socket.user._id);
 
-  socket.on("call:initiate", ({ toUserId, offer, callType, conversationId }) => {
-    if (!isUserOnline(toUserId)) {
+  socket.on("call:initiate", async ({ toUserId, offer, callType, conversationId }) => {
+    try {
+      const online = await isUserOnline(toUserId);
+      if (!online) {
+        socket.emit("call:unavailable", { toUserId });
+        return;
+      }
+      io.to(userRoom(toUserId)).emit("call:incoming", {
+        fromUserId: userId,
+        offer,
+        callType,
+        conversationId,
+      });
+    } catch {
       socket.emit("call:unavailable", { toUserId });
-      return;
     }
-    io.to(userRoom(toUserId)).emit("call:incoming", {
-      fromUserId: userId,
-      offer,
-      callType,
-      conversationId,
-    });
   });
 
   socket.on("call:answer", ({ toUserId, answer }) => {

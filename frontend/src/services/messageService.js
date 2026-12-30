@@ -26,9 +26,11 @@ export const messageService = {
       .post("/messages/forward", { messageId, conversationIds })
       .then((r) => r.data),
 
-  getMessages: (conversationId, { before, limit = 30 } = {}) =>
+  // "before" pages backwards through history; "after" is the offline-sync
+  // cursor — everything newer than that message, oldest first.
+  getMessages: (conversationId, { before, after, limit = 30 } = {}) =>
     api
-      .get(`/messages/${conversationId}`, { params: { before, limit } })
+      .get(`/messages/${conversationId}`, { params: { before, after, limit } })
       .then((r) => r.data),
 
   search: (conversationId, q) =>

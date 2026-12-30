@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Edit, LogOut, Settings, Moon, Sun } from "lucide-react";
+import { Edit, LogOut, Settings, Moon, Sun, Bell } from "lucide-react";
 import { useChatStore } from "../../store/chatStore";
 import { useAuthStore } from "../../store/authStore";
 import { useThemeStore } from "../../store/themeStore";
@@ -8,6 +8,7 @@ import Avatar from "../common/Avatar";
 import { ConversationSkeleton } from "../common/Skeletons";
 import { formatConversationTimestamp } from "../../utils/dateUtils";
 import NewChatModal from "./NewChatModal";
+import NotificationsMenu from "./NotificationsMenu";
 
 const getConversationDisplay = (conversation, currentUserId) => {
   if (conversation.isGroup) {
@@ -26,8 +27,10 @@ export default function Sidebar() {
   const isLoading = useChatStore((s) => s.isLoadingConversations);
   const loadConversations = useChatStore((s) => s.loadConversations);
   const onlineUserIds = useChatStore((s) => s.onlineUserIds);
+  const unreadNotificationCount = useChatStore((s) => s.unreadNotificationCount);
   const { theme, toggleTheme } = useThemeStore();
   const [showNewChat, setShowNewChat] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
     loadConversations();
@@ -47,6 +50,18 @@ export default function Sidebar() {
           <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{user?.fullName}</span>
         </div>
         <div className="flex items-center gap-1">
+          <button
+            onClick={() => setShowNotifications(true)}
+            className="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+            title="Notifications"
+          >
+            <Bell size={18} />
+            {unreadNotificationCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-semibold leading-none">
+                {unreadNotificationCount > 9 ? "9+" : unreadNotificationCount}
+              </span>
+            )}
+          </button>
           <button
             onClick={toggleTheme}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
@@ -99,6 +114,7 @@ export default function Sidebar() {
           const { name, avatar, otherUser } = getConversationDisplay(conv, user?._id);
           const isOnline = otherUser ? onlineUserIds.has(otherUser._id) : undefined;
           const isMuted = conv.mySettings?.mutedUntil && new Date(conv.mySettings.mutedUntil) > new Date();
+          const unreadCount = conv.mySettings?.unreadCount || 0;
 
           return (
             <button
@@ -111,12 +127,19 @@ export default function Sidebar() {
               <Avatar src={avatar} name={name} size={48} isOnline={isOnline} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{name}</p>
-                  {conv.lastMessageAt && (
-                    <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0 ml-2">
-                      {formatConversationTimestamp(conv.lastMessageAt)}
-                    </span>
-                  )}
+                  <p className={`text-sm truncate ${unreadCount > 0 ? "font-semibold text-gray-900 dark:text-gray-100" : "font-medium text-gray-900 dark:text-gray-100"}`}>{name}</p>
+                  <span className="flex items-center flex-shrink-0 ml-2">
+                    {conv.lastMessageAt && (
+                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                        {formatConversationTimestamp(conv.lastMessageAt)}
+                      </span>
+                    )}
+                    {unreadCount > 0 && (
+                      <span className="ml-2 min-w-[20px] h-5 px-1.5 flex items-center justify-center rounded-full bg-indigo-600 text-white text-xs font-medium">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </span>
+                    )}
+                  </span>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400 truncate flex items-center gap-1">
                   {isMuted && <span>🔇</span>}
@@ -131,6 +154,9 @@ export default function Sidebar() {
       </div>
 
       {showNewChat && <NewChatModal onClose={() => setShowNewChat(false)} />}
+      {showNotifications && (
+        <NotificationsMenu onClose={() => setShowNotifications(false)} />
+      )}
     </div>
   );
 }

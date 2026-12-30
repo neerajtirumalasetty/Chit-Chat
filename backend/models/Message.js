@@ -37,6 +37,15 @@ const messageSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Client-generated unique ID for this message within its conversation.
+    // The client sends the same ID on every retry of the same logical
+    // message, so the server can detect duplicates and return the original
+    // instead of creating another one.
+    clientId: {
+      type: String,
+      required: true,
+    },
+
     // Plain text content. Empty string allowed when message is media-only.
     text: {
       type: String,
@@ -101,6 +110,12 @@ const messageSchema = new mongoose.Schema(
 
 // Infinite scroll: fetch messages for a conversation, newest first, paginated by _id/createdAt
 messageSchema.index({ conversation: 1, createdAt: -1 });
+
+// Idempotency: at most one message per (conversation, clientId). A retried
+// send hits this unique index and is rejected with E11000, which the
+// controller turns into "return the existing message" — so a flaky network
+// can never produce duplicate messages.
+messageSchema.index({ conversation: 1, clientId: 1 }, { unique: true });
 
 // Message search within a conversation (and could be scoped globally per user)
 messageSchema.index({ text: "text" });

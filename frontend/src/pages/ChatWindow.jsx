@@ -21,6 +21,8 @@ export default function ChatWindow() {
   const typingByConversation = useChatStore((s) => s.typingByConversation);
   const onlineUserIds = useChatStore((s) => s.onlineUserIds);
   const loadMessages = useChatStore((s) => s.loadMessages);
+  const setActiveConversation = useChatStore((s) => s.setActiveConversation);
+  const clearUnread = useChatStore((s) => s.clearUnread);
   const addOptimisticMessage = useChatStore((s) => s.addOptimisticMessage);
   const reconcileOptimisticMessage = useChatStore(
     (s) => s.reconcileOptimisticMessage,
@@ -42,12 +44,19 @@ export default function ChatWindow() {
     typingByConversation[conversationId] || [],
   ).filter((id) => id !== currentUser?._id);
 
-  // Initial load when switching conversations
+  // Initial load when switching conversations. Also: tell the store which
+  // chat is open (so incoming messages don't bump its unread badge), clear
+  // the badge, and mark everything read on the server. On unmount, reset the
+  // active chat so badges start working again once we leave.
   useEffect(() => {
     hasScrolledToBottomRef.current = false;
+    setActiveConversation(conversationId);
     loadMessages(conversationId);
     messageService.markRead(conversationId).catch(() => {});
-  }, [conversationId, loadMessages]);
+    clearUnread(conversationId);
+
+    return () => setActiveConversation(null);
+  }, [conversationId, loadMessages, setActiveConversation, clearUnread]);
 
   // Scroll to bottom once messages first load for this conversation
   useEffect(() => {
@@ -111,14 +120,16 @@ export default function ChatWindow() {
     setReplyingTo(null);
 
     try {
+      // clientId travels with the request: if this send times out and gets
+      // retried (or the socket echo races the REST response), the server
+      // recognises the ID and never stores the message twice.
       const { message } = await messageService.send({
         conversationId,
         text,
         files,
         replyTo,
+        clientId,
       });
-
-      console.log("REST RESPONSE:", message._id, message.clientId);
 
       reconcileOptimisticMessage(conversationId, tempId, message);
     } catch (err) {
@@ -195,7 +206,7 @@ export default function ChatWindow() {
     }
   };
 
-  const handleForward = (message) => {
+  const handleForward = (_message) => {
     toast(
       "Forwarding UI not built yet — backend endpoint is ready at POST /messages/forward",
     );

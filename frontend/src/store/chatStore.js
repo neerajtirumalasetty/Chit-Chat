@@ -1,8 +1,9 @@
 import { create } from "zustand";
 import { conversationService } from "../services/conversationService";
 import { messageService } from "../services/messageService";
+import { notificationService } from "../services/notificationService";
 
-export const useChatStore = create((set) => ({
+export const useChatStore = create((set, get) => ({
   conversations: [],
   activeConversationId: null,
   // messages keyed by conversationId so switching chats doesn't lose scroll/history
@@ -43,6 +44,51 @@ export const useChatStore = create((set) => ({
       return { conversations: next };
     }),
 
+  // ---------- Unread badges ----------
+  // The authoritative count lives on the server (conversation.mySettings.
+  // unreadCount); these actions keep the local copy in sync as messages
+  // arrive or chats get opened, so the sidebar updates without a reload.
+
+  incrementUnread: (conversationId) =>
+    set((state) => ({
+      conversations: state.conversations.map((c) =>
+        c._id === conversationId
+          ? {
+              ...c,
+              mySettings: {
+                ...c.mySettings,
+                unreadCount: (c.mySettings?.unreadCount || 0) + 1,
+              },
+            }
+          : c,
+      ),
+    })),
+
+  clearUnread: (conversationId) =>
+    set((state) => ({
+      conversations: state.conversations.map((c) =>
+        c._id === conversationId
+          ? { ...c, mySettings: { ...c.mySettings, unreadCount: 0 } }
+          : c,
+      ),
+    })),
+
+  // Keeps the sidebar preview live: when a message arrives for a chat we're
+  // not looking at, update its lastMessage/lastMessageAt and re-sort so the
+  // most recent chat floats to the top — without refetching the whole list.
+  touchConversationPreview: (conversationId, message) =>
+    set((state) => {
+      const conversations = state.conversations.map((c) =>
+        c._id === conversationId
+          ? { ...c, lastMessage: message, lastMessageAt: message.createdAt }
+          : c,
+      );
+      conversations.sort(
+        (a, b) => new Date(b.lastMessageAt) - new Date(a.lastMessageAt),
+      );
+      return { conversations };
+    }),
+
   // ---------- Messages ----------
   loadMessages: async (conversationId, { before } = {}) => {
     set({ isLoadingMessages: true });
@@ -68,6 +114,37 @@ export const useChatStore = create((set) => ({
       });
     } catch {
       set({ isLoadingMessages: false });
+    }
+  },
+
+  // Called on socket reconnect: fetch whatever arrived while we were
+  // disconnected. Uses the server's "after" cursor, paging forward from the
+  // last message we hold until caught up (capped at 3 pages — if more
+  // accumulated than that, the next normal chat open reloads anyway).
+  syncMissedMessages: async (conversationId) => {
+    if (!conversationId) return;
+    try {
+      const existing = get().messagesByConversation[conversationId] || [];
+      if (existing.length === 0) {
+        await get().loadMessages(conversationId);
+        return;
+      }
+
+      let cursor = existing[existing.length - 1]._id;
+      for (let page = 0; page < 3; page += 1) {
+        const { messages } = await messageService.getMessages(conversationId, {
+          after: cursor,
+          limit: 100,
+        });
+        if (messages.length === 0) break;
+        // addIncomingMessage dedupes by _id and reconciles optimistic sends,
+        // so overlapping arrivals from the socket are harmless.
+        messages.forEach((message) => get().addIncomingMessage(message));
+        cursor = messages[messages.length - 1]._id;
+        if (messages.length < 100) break;
+      }
+    } catch {
+      // Best-effort: the normal load on chat open is the source of truth.
     }
   },
 
@@ -126,7 +203,6 @@ export const useChatStore = create((set) => ({
   reconcileOptimisticMessage: (conversationId, tempId, realMessage) =>
   set((state) => {
     const existing = state.messagesByConversation[conversationId] || [];
-    console.log("RECONCILE:", tempId, realMessage._id, realMessage.clientId);
 
     if (existing.some((m) => m._id === realMessage._id)) {
       return {};
@@ -189,4 +265,51 @@ export const useChatStore = create((set) => ({
         },
       };
     }),
+
+  // ---------- Notifications (the bell menu) ----------
+  notifications: [],
+  unreadNotificationCount: 0,
+
+  loadNotifications: async () => {
+    try {
+      const { notifications, unreadCount } = await notificationService.getAll();
+      set({ notifications, unreadNotificationCount: unreadCount });
+    } catch {
+      // Non-critical — the bell just keeps showing the last known state.
+    }
+  },
+
+  // Fired by the "notification:new" socket event (the server queues one per
+  // message recipient, so this arrives live even when the chat is closed).
+  addNotification: (notification) =>
+    set((state) => ({
+      notifications: [notification, ...state.notifications],
+      unreadNotificationCount: state.unreadNotificationCount + 1,
+    })),
+
+  markNotificationRead: async (id) => {
+    try {
+      await notificationService.markRead(id);
+      set((state) => ({
+        notifications: state.notifications.map((n) =>
+          n._id === id ? { ...n, isRead: true } : n,
+        ),
+        unreadNotificationCount: Math.max(0, state.unreadNotificationCount - 1),
+      }));
+    } catch {
+      // leave local state untouched on failure — it re-syncs on next load
+    }
+  },
+
+  markAllNotificationsRead: async () => {
+    try {
+      await notificationService.markAllRead();
+      set((state) => ({
+        notifications: state.notifications.map((n) => ({ ...n, isRead: true })),
+        unreadNotificationCount: 0,
+      }));
+    } catch {
+      // ignore
+    }
+  },
 }));

@@ -131,6 +131,13 @@ export const updateProfilePic = asyncHandler(async (req, res) => {
     res.status(400);
     throw new Error("profilePicUrl is required");
   }
+  // Only accept URLs issued by our own Cloudinary account. Without this
+  // check, anyone could point their profile picture at an arbitrary URL (a
+  // tracking pixel, a malware host) that every other client would then load.
+  if (!profilePicUrl.startsWith("https://res.cloudinary.com/")) {
+    res.status(400);
+    throw new Error("profilePicUrl must be a Cloudinary URL");
+  }
   req.user.profilePic = profilePicUrl;
   await req.user.save();
   res.status(200).json({ success: true, user: req.user.toSafeObject() });

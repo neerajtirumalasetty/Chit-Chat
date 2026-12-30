@@ -1,5 +1,6 @@
 import Conversation from "../models/Conversation.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { notifyUser } from "../services/notificationService.js";
 import { getIO } from "../sockets/index.js";
 import { conversationRoom, userRoom } from "../sockets/chatSocket.js";
 
@@ -62,6 +63,8 @@ export const createGroup = asyncHandler(async (req, res) => {
     participants: uniqueParticipants,
     admins: [req.user._id],
     createdBy: req.user._id,
+    // Seed a settings row per member so unread counting works from day one
+    userSettings: uniqueParticipants.map((userId) => ({ user: userId })),
   });
   conversation.generateInviteCode();
   await conversation.save();
@@ -106,12 +109,25 @@ export const addMembers = asyncHandler(async (req, res) => {
     (id) => !conversation.participants.some((p) => String(p) === String(id))
   );
   conversation.participants.push(...newIds);
+  // Give new members their settings row (the unread badge lives there)
+  newIds.forEach((id) => {
+    if (!conversation.userSettings.some((s) => String(s.user) === String(id))) {
+      conversation.userSettings.push({ user: id });
+    }
+  });
   await conversation.save();
   await conversation.populate("participants", POPULATE_FIELDS);
 
   newIds.forEach((id) => {
     moveUserSockets(id, conversation._id, "join");
     safeEmit(userRoom(id), "group:added", { conversation });
+    notifyUser({
+      recipientId: id,
+      senderId: req.user._id,
+      type: "group_add",
+      conversationId: conversation._id,
+      text: `${req.user.fullName} added you to ${conversation.groupName}`,
+    });
   });
   safeEmit(conversationRoom(conversation._id), "group:members-added", { newIds, conversation });
 
@@ -209,6 +225,9 @@ export const joinViaInviteLink = asyncHandler(async (req, res) => {
 
   if (!conversation.participants.some((p) => String(p) === String(req.user._id))) {
     conversation.participants.push(req.user._id);
+    if (!conversation.userSettings.some((s) => String(s.user) === String(req.user._id))) {
+      conversation.userSettings.push({ user: req.user._id });
+    }
     await conversation.save();
   }
 
