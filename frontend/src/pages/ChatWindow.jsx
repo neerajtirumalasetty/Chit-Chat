@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useChatStore } from "../store/chatStore";
 import { useAuthStore } from "../store/authStore";
 import { messageService } from "../services/messageService";
+import { conversationService } from "../services/conversationService";
 import ChatHeader from "../components/chat/ChatHeader";
 import MessageBubble from "../components/chat/MessageBubble";
 import MessageInput from "../components/chat/MessageInput";
@@ -23,6 +24,7 @@ export default function ChatWindow() {
   const loadMessages = useChatStore((s) => s.loadMessages);
   const setActiveConversation = useChatStore((s) => s.setActiveConversation);
   const clearUnread = useChatStore((s) => s.clearUnread);
+  const upsertConversation = useChatStore((s) => s.upsertConversation);
   const addOptimisticMessage = useChatStore((s) => s.addOptimisticMessage);
   const reconcileOptimisticMessage = useChatStore(
     (s) => s.reconcileOptimisticMessage,
@@ -33,6 +35,8 @@ export default function ChatWindow() {
   const updateMessageInPlace = useChatStore((s) => s.updateMessageInPlace);
 
   const [replyingTo, setReplyingTo] = useState(null);
+  const [conversationLoadError, setConversationLoadError] = useState(false);
+  const [fetchingConversation, setFetchingConversation] = useState(false);
   const scrollContainerRef = useRef(null);
   const bottomRef = useRef(null);
   const hasScrolledToBottomRef = useRef(false);
@@ -57,6 +61,44 @@ export default function ChatWindow() {
 
     return () => setActiveConversation(null);
   }, [conversationId, loadMessages, setActiveConversation, clearUnread]);
+
+  // Safety net: if the conversation isn't in the store's list (the list load
+  // failed on a cold start, or we navigated here before it landed), fetch it
+  // directly instead of spinning forever. Retries 3x, then offers a manual
+  // Retry button.
+  const fetchConversationFallback = useCallback(async () => {
+    setConversationLoadError(false);
+    setFetchingConversation(true);
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const { conversation: fetched } =
+          await conversationService.getById(conversationId);
+        upsertConversation({
+          ...fetched,
+          mySettings: fetched.mySettings || {
+            mutedUntil: null,
+            isArchived: false,
+            isPinned: false,
+            unreadCount: 0,
+          },
+        });
+        setFetchingConversation(false);
+        return;
+      } catch {
+        if (attempt < 3) {
+          await new Promise((r) => setTimeout(r, attempt * 1000));
+        }
+      }
+    }
+    setFetchingConversation(false);
+    setConversationLoadError(true);
+  }, [conversationId, upsertConversation]);
+
+  useEffect(() => {
+    if (!conversation && !conversationLoadError && !fetchingConversation) {
+      fetchConversationFallback();
+    }
+  }, [conversation, conversationLoadError, fetchingConversation, fetchConversationFallback]);
 
   // Scroll to bottom once messages first load for this conversation
   useEffect(() => {
@@ -214,8 +256,23 @@ export default function ChatWindow() {
 
   if (!conversation) {
     return (
-      <div className="flex-1 flex items-center justify-center text-gray-400 dark:text-gray-500 text-sm">
-        Loading conversation...
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 text-gray-400 dark:text-gray-500 text-sm">
+        {conversationLoadError ? (
+          <>
+            <p>Couldn&apos;t load this conversation.</p>
+            <button
+              onClick={() => setConversationLoadError(false)}
+              className="px-4 py-2 rounded-full bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
+            >
+              Retry
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="w-6 h-6 border-2 border-gray-300 dark:border-gray-600 border-t-indigo-600 rounded-full animate-spin" />
+            <p>Loading conversation...</p>
+          </>
+        )}
       </div>
     );
   }

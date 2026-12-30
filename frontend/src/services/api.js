@@ -5,6 +5,10 @@ import { useAuthStore } from "../store/authStore";
 const api = axios.create({
   baseURL: API_URL,
   withCredentials: true,
+  // Fail fast instead of hanging forever — a cold-starting free-tier server
+  // or a dropped connection should surface as an error the UI can retry,
+  // not a spinner that never ends.
+  timeout: 25000,
 });
 
 api.interceptors.request.use((config) => {

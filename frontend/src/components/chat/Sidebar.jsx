@@ -25,6 +25,7 @@ export default function Sidebar() {
   const logout = useAuthStore((s) => s.logout);
   const conversations = useChatStore((s) => s.conversations);
   const isLoading = useChatStore((s) => s.isLoadingConversations);
+  const conversationsError = useChatStore((s) => s.conversationsError);
   const loadConversations = useChatStore((s) => s.loadConversations);
   const onlineUserIds = useChatStore((s) => s.onlineUserIds);
   const unreadNotificationCount = useChatStore((s) => s.unreadNotificationCount);
@@ -103,7 +104,19 @@ export default function Sidebar() {
           </>
         )}
 
-        {!isLoading && conversations.length === 0 && (
+        {!isLoading && conversationsError && conversations.length === 0 && (
+          <div className="flex flex-col items-center justify-center h-full text-center px-6 text-gray-400 dark:text-gray-500">
+            <p className="text-sm">Couldn&apos;t load conversations.</p>
+            <button
+              onClick={loadConversations}
+              className="mt-2 px-4 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {!isLoading && !conversationsError && conversations.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center px-6 text-gray-400 dark:text-gray-500">
             <p className="text-sm">No conversations yet.</p>
             <p className="text-xs mt-1">Tap the pencil icon to start one.</p>

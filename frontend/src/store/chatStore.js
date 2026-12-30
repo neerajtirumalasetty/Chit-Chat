@@ -13,16 +13,30 @@ export const useChatStore = create((set, get) => ({
   typingByConversation: {}, // { [conversationId]: Set<userId> }
   isLoadingConversations: false,
   isLoadingMessages: false,
+  conversationsError: false,
 
   // ---------- Conversations ----------
+  // Retries 3x with backoff: on Render's free tier the first request after
+  // idle often hits a cold start (or a 502 from the proxy), and a single
+  // failed list load used to leave the sidebar empty forever.
   loadConversations: async () => {
-    set({ isLoadingConversations: true });
-    try {
-      const { conversations } = await conversationService.getMyConversations();
-      set({ conversations, isLoadingConversations: false });
-    } catch {
-      set({ isLoadingConversations: false });
+    set({ isLoadingConversations: true, conversationsError: false });
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const { conversations } = await conversationService.getMyConversations();
+        set({
+          conversations,
+          isLoadingConversations: false,
+          conversationsError: false,
+        });
+        return;
+      } catch {
+        if (attempt < 3) {
+          await new Promise((r) => setTimeout(r, attempt * 1000));
+        }
+      }
     }
+    set({ isLoadingConversations: false, conversationsError: true });
   },
 
   setActiveConversation: (id) => set({ activeConversationId: id }),
@@ -92,29 +106,35 @@ export const useChatStore = create((set, get) => ({
   // ---------- Messages ----------
   loadMessages: async (conversationId, { before } = {}) => {
     set({ isLoadingMessages: true });
-    try {
-      const { messages, hasMore } = await messageService.getMessages(
-        conversationId,
-        { before },
-      );
-      set((state) => {
-        const existing = state.messagesByConversation[conversationId] || [];
-        const combined = before ? [...messages, ...existing] : messages;
-        return {
-          messagesByConversation: {
-            ...state.messagesByConversation,
-            [conversationId]: combined,
-          },
-          hasMoreByConversation: {
-            ...state.hasMoreByConversation,
-            [conversationId]: hasMore,
-          },
-          isLoadingMessages: false,
-        };
-      });
-    } catch {
-      set({ isLoadingMessages: false });
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const { messages, hasMore } = await messageService.getMessages(
+          conversationId,
+          { before },
+        );
+        set((state) => {
+          const existing = state.messagesByConversation[conversationId] || [];
+          const combined = before ? [...messages, ...existing] : messages;
+          return {
+            messagesByConversation: {
+              ...state.messagesByConversation,
+              [conversationId]: combined,
+            },
+            hasMoreByConversation: {
+              ...state.hasMoreByConversation,
+              [conversationId]: hasMore,
+            },
+            isLoadingMessages: false,
+          };
+        });
+        return;
+      } catch {
+        if (attempt < 3) {
+          await new Promise((r) => setTimeout(r, attempt * 1000));
+        }
+      }
     }
+    set({ isLoadingMessages: false });
   },
 
   // Called on socket reconnect: fetch whatever arrived while we were
