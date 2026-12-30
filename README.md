@@ -3,7 +3,7 @@
 A production-grade, real-time chat application built with the MERN stack + Socket.io.
 Built in phases for personal learning — architecture, design decisions, and trade-offs are documented throughout.
 
-**New to this project?** Start with [ARCHITECTURE.md](./ARCHITECTURE.md) — a plain-English walkthrough of every moving part, written to be explainable in an interview.
+**New to this project?** Start with [ARCHITECTURE.md](./ARCHITECTURE.md) — a plain-English walkthrough of every moving part.
 
 ---
 

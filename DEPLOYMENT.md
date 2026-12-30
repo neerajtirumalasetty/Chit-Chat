@@ -212,8 +212,7 @@ BASE_URL=https://your-backend.onrender.com npm run loadtest
 The script registers throwaway users, sends messages with a configurable share
 of same-`clientId` retries (flaky-network simulation), and reports REST +
 socket-delivery latency percentiles plus a duplicate count. A pass means zero
-duplicates survived. Use it to put real numbers on your resume
-("p95 delivery latency X ms").
+duplicates survived.
 
 > Note: run it against a throwaway environment — it creates real users and
 > messages. Delivery-latency numbers are most meaningful when the load-test
