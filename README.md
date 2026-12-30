@@ -16,7 +16,6 @@ Built in phases for personal learning — architecture, design decisions, and tr
   </tr>
   <tr>
     <td><img src="/screenshots/chat_ss.png" width="450"></td>
-    <td><img src="/screenshots/settings_ss.png" width="450"></td>
   </tr>
 </table>
 
