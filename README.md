@@ -1,4 +1,4 @@
-# Chat App
+# ChitChat
 
 A production-grade, real-time chat application built with the MERN stack + Socket.io.
 Built in phases for personal learning — architecture, design decisions, and trade-offs are documented throughout.

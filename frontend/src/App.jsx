@@ -24,7 +24,7 @@ function App() {
       <Toaster
         position="top-center"
         toastOptions={{
-          style: theme === "dark" ? { background: "#1f2937", color: "#f3f4f6" } : {},
+          style: theme === "dark" ? { background: "#2b2d31", color: "#dbdee1" } : {},
         }}
       />
       <Routes>

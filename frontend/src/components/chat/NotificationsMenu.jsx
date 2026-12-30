@@ -41,18 +41,18 @@ export default function NotificationsMenu({ onClose }) {
   return (
     <div className="fixed inset-0 z-50" onClick={onClose}>
       <div
-        className="absolute top-14 right-2 sm:right-4 w-[calc(100vw-1rem)] max-w-sm bg-wa-panel dark:bg-wa-panel-dark rounded-2xl shadow-xl border border-wa-border dark:border-wa-border-dark overflow-hidden animate-fade-in"
+        className="absolute top-14 right-2 sm:right-4 w-[calc(100vw-1rem)] max-w-sm bg-app-panel dark:bg-app-panel-dark rounded-2xl shadow-xl border border-app-border dark:border-app-border-dark overflow-hidden animate-fade-in"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-wa-border dark:border-wa-border-dark">
-          <h2 className="font-semibold text-wa-text dark:text-wa-text-dark text-sm">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-app-border dark:border-app-border-dark">
+          <h2 className="font-semibold text-app-text dark:text-app-text-dark text-sm">
             Notifications
           </h2>
           <div className="flex items-center gap-1">
             {unreadNotificationCount > 0 && (
               <button
                 onClick={markAllNotificationsRead}
-                className="p-1.5 rounded-full text-wa-muted hover:text-wa-green hover:bg-wa-hover dark:hover:bg-wa-hover-dark"
+                className="p-1.5 rounded-full text-app-muted hover:text-app-accent hover:bg-app-hover dark:hover:bg-app-hover-dark"
                 title="Mark all read"
               >
                 <CheckCheck size={16} />
@@ -60,7 +60,7 @@ export default function NotificationsMenu({ onClose }) {
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full text-wa-muted hover:text-wa-text dark:hover:text-wa-text-dark hover:bg-wa-hover dark:hover:bg-wa-hover-dark"
+              className="p-1.5 rounded-full text-app-muted hover:text-app-text dark:hover:text-app-text-dark hover:bg-app-hover dark:hover:bg-app-hover-dark"
               title="Close"
             >
               <X size={16} />
@@ -70,7 +70,7 @@ export default function NotificationsMenu({ onClose }) {
 
         <div className="max-h-96 overflow-y-auto">
           {notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-wa-muted dark:text-wa-muted-dark">
+            <div className="flex flex-col items-center justify-center py-12 text-app-muted dark:text-app-muted-dark">
               <BellOff size={28} className="mb-2" />
               <p className="text-sm">You&apos;re all caught up</p>
             </div>
@@ -79,26 +79,26 @@ export default function NotificationsMenu({ onClose }) {
               <button
                 key={n._id}
                 onClick={() => handleClick(n)}
-                className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-wa-hover dark:hover:bg-wa-hover-dark transition-colors ${
-                  n.isRead ? "" : "bg-wa-green/5 dark:bg-wa-green/10"
+                className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-app-hover dark:hover:bg-app-hover-dark transition-colors ${
+                  n.isRead ? "" : "bg-app-accent/5 dark:bg-app-accent/10"
                 }`}
               >
                 <Avatar src={n.sender?.profilePic} name={n.sender?.fullName} size={36} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium text-wa-text dark:text-wa-text-dark truncate">
+                    <p className="text-sm font-medium text-app-text dark:text-app-text-dark truncate">
                       {n.sender?.fullName || typeLabel[n.type] || "Notification"}
                     </p>
-                    <span className="text-xs text-wa-muted dark:text-wa-muted-dark flex-shrink-0">
+                    <span className="text-xs text-app-muted dark:text-app-muted-dark flex-shrink-0">
                       {formatConversationTimestamp(n.createdAt)}
                     </span>
                   </div>
-                  <p className="text-xs text-wa-muted dark:text-wa-muted-dark truncate mt-0.5">
+                  <p className="text-xs text-app-muted dark:text-app-muted-dark truncate mt-0.5">
                     {n.text || typeLabel[n.type] || ""}
                   </p>
                 </div>
                 {!n.isRead && (
-                  <span className="w-2 h-2 rounded-full bg-wa-badge flex-shrink-0 mt-1.5" />
+                  <span className="w-2 h-2 rounded-full bg-app-accent flex-shrink-0 mt-1.5" />
                 )}
               </button>
             ))

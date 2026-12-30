@@ -3,8 +3,8 @@ import { create } from "zustand";
 const getInitialTheme = () => {
   const stored = localStorage.getItem("theme");
   if (stored === "dark" || stored === "light") return stored;
-  // Fall back to the user's OS-level preference on first visit
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  // Dark-first product identity: first visit defaults to dark, user can toggle
+  return "dark";
 };
 
 const applyThemeClass = (theme) => {
