@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MoreHorizontal, Pin, Star, Reply, Forward, Trash2, Edit2 } from "lucide-react";
 import { formatMessageTime } from "../../utils/dateUtils";
 
@@ -18,6 +18,27 @@ export default function MessageBubble({
 }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!showMenu && !showReactions) return;
+    const closeMenus = () => {
+      setShowMenu(false);
+      setShowReactions(false);
+    };
+    const handlePointerDown = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) closeMenus();
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") closeMenus();
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showMenu, showReactions]);
 
   if (message.isDeletedForEveryone) {
     return (
@@ -33,6 +54,7 @@ export default function MessageBubble({
 
   return (
     <div
+      ref={containerRef}
       className={`group flex ${isOwn ? "justify-end" : "justify-start"} px-4 py-1 animate-fade-in`}
       onMouseLeave={() => setShowReactions(false)}
     >
