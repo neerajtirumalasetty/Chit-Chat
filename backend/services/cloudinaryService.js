@@ -20,6 +20,7 @@ export const deleteFromCloudinary = (publicId, resourceType = "image") => {
 
 export const toCloudinaryResourceType = (mediaType) => {
   if (mediaType === "image") return "image";
-  if (mediaType === "video") return "video";
+  // Cloudinary has no audio resource type — audio and voice notes live under video
+  if (mediaType === "video" || mediaType === "voice_note" || mediaType === "audio") return "video";
   return "raw";
 };

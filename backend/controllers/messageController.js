@@ -81,10 +81,7 @@ export const sendMessage = asyncHandler(async (req, res) => {
           voiceNote === "true" ? "voice_note" : resolveMediaType(file.mimetype);
         const result = await uploadBufferToCloudinary(file.buffer, {
           folder: `chat-app/${conversationId}`,
-          resourceType:
-            toCloudinaryResourceType(mediaType) === "raw"
-              ? "auto"
-              : toCloudinaryResourceType(mediaType),
+          resourceType: toCloudinaryResourceType(mediaType),
         });
         return {
           url: result.secure_url,
