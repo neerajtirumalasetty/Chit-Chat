@@ -36,6 +36,19 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
+  loginWithGoogle: async (idToken) => {
+    set({ isLoading: true });
+    try {
+      const { user, accessToken } = await authService.google(idToken);
+      set({ user, accessToken, isLoading: false });
+      connectSocket(accessToken);
+      return { success: true };
+    } catch (err) {
+      set({ isLoading: false });
+      return { success: false, message: err.response?.data?.message || "Google sign-in failed" };
+    }
+  },
+
   // Called once on app load. Relies on the httpOnly refresh cookie (set during
   // a previous login) to silently re-establish a session — this is what makes
   // "persistent login" work without ever storing a token in localStorage.

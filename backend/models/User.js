@@ -27,6 +27,14 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       match: [/^\S+@\S+\.\S+$/, "Please provide a valid email"],
     },
+    // Set only when the account is linked to Google sign-in. Sparse unique
+    // index: documents without the field are ignored, so normal accounts
+    // never collide on a null value.
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
     password: {
       type: String,
       required: [true, "Password is required"],
@@ -84,10 +92,11 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 // Strip sensitive fields whenever a user doc is serialized to JSON
 userSchema.methods.toSafeObject = function () {
   const obj = this.toObject();
-  delete obj.password;
-  delete obj.refreshTokens;
-  delete obj.__v;
-  return obj;
+    delete obj.password;
+    delete obj.refreshTokens;
+    delete obj.googleId;
+    delete obj.__v;
+    return obj;
 };
 
 const User = mongoose.model("User", userSchema);

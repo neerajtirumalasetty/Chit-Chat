@@ -50,6 +50,7 @@ Built in phases for personal learning — architecture, design decisions, and tr
 
 **Auth**
 - Register, login, logout
+- **Google sign-in** — verified ID tokens via Google Identity Services; first login creates the account, existing emails link automatically
 - JWT access tokens (15 min) + refresh tokens (7 days, httpOnly cookie)
 - Refresh token rotation with multi-session support (up to 5 devices)
 - Persistent login across page reloads without localStorage
@@ -191,6 +192,7 @@ frontend/src/
 | fullName | String | 2–50 chars |
 | username | String | unique, 3–30 chars |
 | email | String | unique |
+| googleId | String | sparse unique; set when linked to Google sign-in |
 | password | String | bcrypt hashed, never returned |
 | profilePic | String | Cloudinary URL |
 | bio | String | max 160 chars |
@@ -256,6 +258,7 @@ All routes require `Authorization: Bearer <accessToken>` except auth endpoints.
 |---|---|---|---|
 | POST | `/register` | No | Create account |
 | POST | `/login` | No | Login |
+| POST | `/google` | No | Login/register with a Google ID token |
 | POST | `/refresh` | Cookie | Rotate refresh token |
 | POST | `/logout` | Yes | Logout current session |
 | GET | `/me` | Yes | Get current user |

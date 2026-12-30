@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useAuthStore } from "../store/authStore";
 import Input from "../components/common/Input";
 import Button from "../components/common/Button";
+import GoogleAuthButton from "../components/auth/GoogleAuthButton";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -58,6 +59,17 @@ export default function LoginPage() {
             Log in
           </Button>
         </form>
+
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+          <>
+            <div className="flex items-center gap-3 my-5">
+              <div className="flex-1 h-px bg-wa-border dark:bg-wa-border-dark" />
+              <span className="text-xs text-wa-muted dark:text-wa-muted-dark">or</span>
+              <div className="flex-1 h-px bg-wa-border dark:bg-wa-border-dark" />
+            </div>
+            <GoogleAuthButton text="signin_with" />
+          </>
+        )}
 
         <p className="text-center text-sm text-wa-muted dark:text-wa-muted-dark mt-6">
           Don't have an account?{" "}

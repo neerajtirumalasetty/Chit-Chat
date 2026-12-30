@@ -61,6 +61,7 @@ One for `JWT_SECRET`, one for `JWT_REFRESH_SECRET`. Keep these somewhere safe.
    | `CLOUDINARY_API_SECRET` | from Cloudinary dashboard |
    | `CLIENT_URL` | leave blank for now — fill in after Step 5 |
    | `REDIS_URL` | optional — see Step 4b |
+   | `GOOGLE_CLIENT_ID` | optional — see Step 4c (Google sign-in) |
    | `RATE_LIMIT_MAX` | `300` (global requests / 15 min) |
    | `AUTH_RATE_LIMIT_MAX` | `10` (register/login / 15 min) |
    | `INSTANCE_ID` | `1` (change per replica when scaling — shows in health) |
@@ -112,6 +113,37 @@ keeps running in fallback mode. Check the deploy logs if health shows
 
 ---
 
+## Step 4c — Google sign-in (optional)
+
+Adds a "Continue with Google" button to login/register. The backend verifies
+Google's signed ID tokens; the frontend renders the official Google button.
+**Without this step everything else works** — the button simply doesn't render
+when the client ID is missing.
+
+1. Go to https://console.cloud.google.com → create a project (any name).
+2. **APIs & Services → OAuth consent screen**: choose *External*, fill in the
+   app name + your email, and add your scopes (`email`, `profile`, `openid`).
+   No verification needed while it's in "Testing" mode — add your own Gmail
+   under **Test users** (or publish to production for everyone).
+3. **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
+   - Application type: **Web application**
+   - **Authorized JavaScript origins** (must match exactly, no trailing slash):
+     - `https://your-app.vercel.app` (your Vercel URL)
+     - `http://localhost:5173` (for local dev)
+4. Copy the **Client ID** (looks like `abc123....apps.googleusercontent.com`).
+5. Set it in BOTH places:
+   - Render backend env: `GOOGLE_CLIENT_ID`
+   - Vercel frontend env: `VITE_GOOGLE_CLIENT_ID` (Step 5 table)
+   - Local dev: `frontend/.env` → `VITE_GOOGLE_CLIENT_ID=...`
+6. Redeploy both (env changes don't hot-reload).
+
+**How account linking works:** the first Google sign-in creates the account
+(with a random password nobody knows — Google *is* the login method for it).
+If an email/password account with the same email already exists, Google sign-in
+links to that account instead — but only when Google has verified the email.
+
+---
+
 ## Step 5 — Deploy frontend to Vercel
 
 1. Go to https://vercel.com → **New Project** → import your repo.
@@ -123,6 +155,7 @@ keeps running in fallback mode. Check the deploy logs if health shows
    |---|---|
    | `VITE_API_URL` | `https://your-backend.onrender.com/api` |
    | `VITE_SOCKET_URL` | `https://your-backend.onrender.com` |
+   | `VITE_GOOGLE_CLIENT_ID` | optional — see Step 4c |
 
 5. Click **Deploy**. Wait ~1 min.
 6. Note your Vercel URL (e.g. `https://chat-app-neeraj.vercel.app`).

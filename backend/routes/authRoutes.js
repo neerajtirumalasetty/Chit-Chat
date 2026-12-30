@@ -2,6 +2,7 @@ import express from "express";
 import {
   register,
   login,
+  googleAuth,
   refresh,
   logout,
   getMe,
@@ -22,6 +23,7 @@ const router = express.Router();
 // Public routes
 router.post("/register", authLimiter, validateRegister, register);
 router.post("/login", authLimiter, validateLogin, login);
+router.post("/google", authLimiter, googleAuth);
 router.post("/refresh", refresh);
 
 // Private routes (require valid access token)

@@ -116,6 +116,12 @@ const main = async () => {
   check("health reports redis not configured (fallback mode)", healthy.redis === "not-configured");
   check("health reports inline jobs (no queue)", healthy.jobs === "inline");
 
+  // --- Google auth endpoint (degrades gracefully when GOOGLE_CLIENT_ID is unset) ---
+  const gNoToken = await api("/api/auth/google", { method: "POST", body: {} });
+  check("google endpoint rejects missing idToken (400)", gNoToken.status === 400);
+  const gFake = await api("/api/auth/google", { method: "POST", body: { idToken: "not-a-real-token" } });
+  check("google endpoint reports unconfigured (500) without GOOGLE_CLIENT_ID", gFake.status === 500);
+
   // --- Register two users ---
   const suffix = Date.now().toString(36);
   const alice = await api("/api/auth/register", {
