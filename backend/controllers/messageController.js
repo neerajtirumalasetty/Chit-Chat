@@ -15,6 +15,44 @@ import { conversationRoom } from "../sockets/chatSocket.js";
 
 export const uploadMessageMedia = upload.array("files", 5);
 
+const MEDIA_MIME_BY_EXT = {
+  pdf: "application/pdf",
+  txt: "text/plain; charset=utf-8",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
+// Cloudinary serves raw uploads as octet-stream/attachment with a nameless
+// file, so documents are delivered through here: bytes are proxied from
+// Cloudinary and re-labelled with the stored filename and a real mime type.
+export const getMedia = async (req, res) => {
+  const message = await Message.findById(req.params.messageId);
+  if (!message || message.isDeletedForEveryone) {
+    res.status(404);
+    throw new Error("Message not found");
+  }
+  const item = message.media[Number(req.params.index)];
+  if (!item) {
+    res.status(404);
+    throw new Error("Attachment not found");
+  }
+  const upstream = await fetch(item.url);
+  if (!upstream.ok) {
+    res.status(upstream.status);
+    throw new Error("Attachment unavailable");
+  }
+  const buffer = Buffer.from(await upstream.arrayBuffer());
+  const ext = (item.fileName || "").split(".").pop().toLowerCase();
+  const safeName = (item.fileName || "attachment").replace(/["\\/\r\n]/g, "_");
+  res.setHeader("Content-Type", MEDIA_MIME_BY_EXT[ext] || "application/octet-stream");
+  res.setHeader(
+    "Content-Disposition",
+    `inline; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`,
+  );
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  res.send(buffer);
+};
+
 // Wraps getIO() so a REST request never fails just because the socket layer
 // isn't running (e.g. isolated unit tests, or sockets temporarily down) —
 // real-time delivery degrades gracefully instead of taking the API down with it.

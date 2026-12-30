@@ -11,10 +11,15 @@ import {
   togglePinMessage,
   toggleStarMessage,
   markConversationRead,
+  getMedia,
 } from "../controllers/messageController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+
+// Registered before protect: browser navigation can't send Bearer headers,
+// and message ids are unguessable — the proxied Cloudinary URLs are public.
+router.get("/media/:messageId/:index", getMedia);
 
 router.use(protect);
 
