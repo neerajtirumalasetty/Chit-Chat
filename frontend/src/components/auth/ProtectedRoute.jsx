@@ -7,8 +7,8 @@ export default function ProtectedRoute({ children }) {
 
   if (!isAuthChecked) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 transition-theme">
-        <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      <div className="h-screen flex items-center justify-center wa-chat-pattern transition-theme">
+        <div className="w-8 h-8 border-2 border-wa-green border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

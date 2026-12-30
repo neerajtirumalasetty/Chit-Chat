@@ -22,8 +22,8 @@ export default function MessageBubble({
   if (message.isDeletedForEveryone) {
     return (
       <div className={`flex ${isOwn ? "justify-end" : "justify-start"} px-4 py-1 animate-fade-in`}>
-        <div className="bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 italic text-sm px-4 py-2 rounded-2xl max-w-xs">
-          This message was deleted
+        <div className="bg-wa-bubble-in dark:bg-wa-bubble-in-dark text-wa-muted dark:text-wa-muted-dark italic text-xs px-4 py-2 rounded-lg max-w-xs shadow-sm">
+          🚫 This message was deleted
         </div>
       </div>
     );
@@ -38,7 +38,7 @@ export default function MessageBubble({
     >
       <div className={`relative max-w-md ${isOwn ? "items-end" : "items-start"} flex flex-col`}>
         {message.replyTo && (
-          <div className="bg-gray-50 dark:bg-gray-800 border-l-2 border-indigo-400 px-3 py-1.5 rounded-lg mb-1 text-xs text-gray-500 dark:text-gray-400 max-w-full truncate">
+          <div className="bg-wa-green/10 border-l-2 border-wa-green px-3 py-1.5 rounded-md mb-1 text-xs text-wa-muted dark:text-wa-muted-dark max-w-full truncate">
             {message.replyTo.text || "Attachment"}
           </div>
         )}
@@ -60,10 +60,10 @@ export default function MessageBubble({
           )}
 
           <div
-            className={`px-4 py-2 rounded-2xl text-sm whitespace-pre-wrap break-words ${
+            className={`relative px-3 py-1.5 rounded-lg text-sm whitespace-pre-wrap break-words shadow-sm ${
               isOwn
-                ? "bg-indigo-600 text-white rounded-br-md"
-                : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-md"
+                ? "bg-wa-bubble-out dark:bg-wa-bubble-out-dark text-wa-text dark:text-wa-text-dark bubble-tail-out"
+                : "bg-wa-bubble-in dark:bg-wa-bubble-in-dark text-wa-text dark:text-wa-text-dark bubble-tail-in"
             }`}
           >
             {message.media?.length > 0 && (
@@ -81,7 +81,7 @@ export default function MessageBubble({
                       href={m.url}
                       target="_blank"
                       rel="noreferrer"
-                      className={`underline text-xs block ${isOwn ? "text-indigo-100" : "text-indigo-600 dark:text-indigo-400"}`}
+                      className="underline text-xs block text-wa-green-dark dark:text-wa-green-deep"
                     >
                       📄 {m.fileName || "Document"}
                     </a>
@@ -92,7 +92,7 @@ export default function MessageBubble({
 
             {message.text && <p>{message.text}</p>}
 
-            <div className={`flex items-center gap-1 mt-0.5 ${isOwn ? "text-indigo-200" : "text-gray-400 dark:text-gray-500"}`}>
+            <div className={`flex items-center gap-1 mt-0.5 ${isOwn ? "text-wa-muted dark:text-wa-muted-dark" : "text-wa-muted dark:text-wa-muted-dark"}`}>
               <span className="text-[10px]">{formatMessageTime(message.createdAt)}</span>
               {message.isEdited && <span className="text-[10px] italic">edited</span>}
               {message.isPinned && <Pin size={10} />}
@@ -117,7 +117,7 @@ export default function MessageBubble({
                 return acc;
               }, {})
             ).map(([emoji, count]) => (
-              <span key={emoji} className="text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-1.5 py-0.5 animate-fade-in">
+              <span key={emoji} className="text-xs bg-wa-panel dark:bg-wa-bubble-in-dark border border-wa-border dark:border-wa-border-dark rounded-full px-1.5 py-0.5 animate-fade-in shadow-sm">
                 {emoji} {count > 1 && count}
               </span>
             ))}
@@ -125,7 +125,7 @@ export default function MessageBubble({
         )}
 
         {showReactions && (
-          <div className="absolute -top-9 bg-white dark:bg-gray-800 shadow-lg border border-gray-100 dark:border-gray-700 rounded-full px-2 py-1 flex gap-1 z-10 animate-fade-in">
+          <div className="absolute -top-9 bg-wa-panel dark:bg-wa-header-dark shadow-lg border border-wa-border dark:border-wa-border-dark rounded-full px-2 py-1 flex gap-1 z-10 animate-fade-in">
             {QUICK_REACTIONS.map((emoji) => (
               <button
                 key={emoji}
@@ -142,25 +142,25 @@ export default function MessageBubble({
         )}
 
         {showMenu && (
-          <div className="absolute top-6 right-0 bg-white dark:bg-gray-800 shadow-lg border border-gray-100 dark:border-gray-700 rounded-lg py-1 z-10 text-xs w-36 animate-fade-in">
-            <button onClick={() => { onReply(message); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700 text-left text-gray-700 dark:text-gray-300">
+          <div className="absolute top-6 right-0 bg-wa-panel dark:bg-wa-header-dark shadow-lg border border-wa-border dark:border-wa-border-dark rounded-lg py-1 z-10 text-xs w-36 animate-fade-in">
+            <button onClick={() => { onReply(message); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-left text-wa-text dark:text-wa-text-dark">
               <Reply size={13} /> Reply
             </button>
-            <button onClick={() => { onForward(message); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700 text-left text-gray-700 dark:text-gray-300">
+            <button onClick={() => { onForward(message); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-left text-wa-text dark:text-wa-text-dark">
               <Forward size={13} /> Forward
             </button>
-            <button onClick={() => { onTogglePin(message._id); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700 text-left text-gray-700 dark:text-gray-300">
+            <button onClick={() => { onTogglePin(message._id); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-left text-wa-text dark:text-wa-text-dark">
               <Pin size={13} /> {message.isPinned ? "Unpin" : "Pin"}
             </button>
-            <button onClick={() => { onToggleStar(message._id); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700 text-left text-gray-700 dark:text-gray-300">
+            <button onClick={() => { onToggleStar(message._id); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-left text-wa-text dark:text-wa-text-dark">
               <Star size={13} /> {isStarred ? "Unstar" : "Star"}
             </button>
             {isOwn && (
-              <button onClick={() => { onEdit(message); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700 text-left text-gray-700 dark:text-gray-300">
+              <button onClick={() => { onEdit(message); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-left text-wa-text dark:text-wa-text-dark">
                 <Edit2 size={13} /> Edit
               </button>
             )}
-            <button onClick={() => { onDelete(message._id, "me"); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700 text-left text-gray-700 dark:text-gray-300">
+            <button onClick={() => { onDelete(message._id, "me"); setShowMenu(false); }} className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-left text-wa-text dark:text-wa-text-dark">
               <Trash2 size={13} /> Delete for me
             </button>
             {isOwn && (

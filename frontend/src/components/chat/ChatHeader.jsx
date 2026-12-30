@@ -22,11 +22,11 @@ export default function ChatHeader({ conversation, currentUserId, onlineUserIds,
     : formatLastSeen(other?.lastSeen);
 
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 transition-theme">
+    <div className="flex items-center justify-between px-4 py-2.5 border-b border-wa-border dark:border-wa-border-dark bg-wa-header dark:bg-wa-header-dark transition-theme">
       <div className="flex items-center gap-1 min-w-0">
         <button
           onClick={() => navigate("/")}
-          className="sm:hidden p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 flex-shrink-0"
+          className="sm:hidden p-2 -ml-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark flex-shrink-0"
           title="Back to conversations"
         >
           <ArrowLeft size={18} />
@@ -34,8 +34,8 @@ export default function ChatHeader({ conversation, currentUserId, onlineUserIds,
         <button onClick={onOpenInfo} className="flex items-center gap-3 text-left min-w-0">
           <Avatar src={avatar} name={name} size={40} isOnline={conversation.isGroup ? undefined : isOnline} />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{name}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{subtitle}</p>
+            <p className="text-sm font-semibold text-wa-text dark:text-wa-text-dark truncate">{name}</p>
+            <p className={`text-xs truncate ${!conversation.isGroup && isOnline ? "text-wa-green" : "text-wa-muted dark:text-wa-muted-dark"}`}>{subtitle}</p>
           </div>
         </button>
       </div>
@@ -43,19 +43,19 @@ export default function ChatHeader({ conversation, currentUserId, onlineUserIds,
       <div className="flex items-center gap-1 flex-shrink-0">
         <button
           onClick={() => onStartCall("voice")}
-          className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+          className="p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark"
           title="Voice call"
         >
           <Phone size={18} />
         </button>
         <button
           onClick={() => onStartCall("video")}
-          className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+          className="p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark"
           title="Video call"
         >
           <Video size={18} />
         </button>
-        <button onClick={onOpenInfo} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400" title="Info">
+        <button onClick={onOpenInfo} className="p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark" title="Info">
           <Info size={18} />
         </button>
       </div>

@@ -29,23 +29,23 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4 overflow-y-auto py-8 transition-theme">
+    <div className="h-screen flex items-center justify-center wa-chat-pattern px-4 overflow-y-auto py-8 transition-theme">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center mb-3">
+          <div className="w-12 h-12 rounded-2xl bg-wa-green flex items-center justify-center mb-3 shadow-md">
             <MessageCircle className="text-white" size={24} />
           </div>
-          <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Create your account</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Start chatting in seconds</p>
+          <h1 className="text-xl font-semibold text-wa-text dark:text-wa-text-dark">Create your account</h1>
+          <p className="text-sm text-wa-muted dark:text-wa-muted-dark mt-1">Start chatting in seconds</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+        <form onSubmit={handleSubmit} className="space-y-4 bg-wa-panel dark:bg-wa-panel-dark p-6 rounded-2xl shadow-sm border border-wa-border dark:border-wa-border-dark">
           <Input
             label="Full name"
             name="fullName"
             value={form.fullName}
             onChange={handleChange}
-            placeholder="Mahesh Bob"
+            placeholder="Your full name"
             required
           />
           <Input
@@ -53,7 +53,7 @@ export default function RegisterPage() {
             name="username"
             value={form.username}
             onChange={handleChange}
-            placeholder="Pokiri"
+            placeholder="your.username"
             required
           />
           <Input
@@ -62,7 +62,7 @@ export default function RegisterPage() {
             name="email"
             value={form.email}
             onChange={handleChange}
-            placeholder="dhookudu@gmail.com"
+            placeholder="you@example.com"
             required
           />
           <Input
@@ -79,9 +79,9 @@ export default function RegisterPage() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
+        <p className="text-center text-sm text-wa-muted dark:text-wa-muted-dark mt-6">
           Already have an account?{" "}
-          <Link to="/login" className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
+          <Link to="/login" className="text-wa-green-dark dark:text-wa-green font-medium hover:underline">
             Log in
           </Link>
         </p>

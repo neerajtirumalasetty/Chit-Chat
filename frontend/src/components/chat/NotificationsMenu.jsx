@@ -41,18 +41,18 @@ export default function NotificationsMenu({ onClose }) {
   return (
     <div className="fixed inset-0 z-50" onClick={onClose}>
       <div
-        className="absolute top-14 right-2 sm:right-4 w-[calc(100vw-1rem)] max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden animate-fade-in"
+        className="absolute top-14 right-2 sm:right-4 w-[calc(100vw-1rem)] max-w-sm bg-wa-panel dark:bg-wa-panel-dark rounded-2xl shadow-xl border border-wa-border dark:border-wa-border-dark overflow-hidden animate-fade-in"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
-          <h2 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-wa-border dark:border-wa-border-dark">
+          <h2 className="font-semibold text-wa-text dark:text-wa-text-dark text-sm">
             Notifications
           </h2>
           <div className="flex items-center gap-1">
             {unreadNotificationCount > 0 && (
               <button
                 onClick={markAllNotificationsRead}
-                className="p-1.5 rounded-full text-gray-400 hover:text-indigo-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="p-1.5 rounded-full text-wa-muted hover:text-wa-green hover:bg-wa-hover dark:hover:bg-wa-hover-dark"
                 title="Mark all read"
               >
                 <CheckCheck size={16} />
@@ -60,7 +60,7 @@ export default function NotificationsMenu({ onClose }) {
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="p-1.5 rounded-full text-wa-muted hover:text-wa-text dark:hover:text-wa-text-dark hover:bg-wa-hover dark:hover:bg-wa-hover-dark"
               title="Close"
             >
               <X size={16} />
@@ -70,7 +70,7 @@ export default function NotificationsMenu({ onClose }) {
 
         <div className="max-h-96 overflow-y-auto">
           {notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-gray-400 dark:text-gray-500">
+            <div className="flex flex-col items-center justify-center py-12 text-wa-muted dark:text-wa-muted-dark">
               <BellOff size={28} className="mb-2" />
               <p className="text-sm">You&apos;re all caught up</p>
             </div>
@@ -79,26 +79,26 @@ export default function NotificationsMenu({ onClose }) {
               <button
                 key={n._id}
                 onClick={() => handleClick(n)}
-                className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${
-                  n.isRead ? "" : "bg-indigo-50/50 dark:bg-indigo-950/20"
+                className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-wa-hover dark:hover:bg-wa-hover-dark transition-colors ${
+                  n.isRead ? "" : "bg-wa-green/5 dark:bg-wa-green/10"
                 }`}
               >
                 <Avatar src={n.sender?.profilePic} name={n.sender?.fullName} size={36} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                    <p className="text-sm font-medium text-wa-text dark:text-wa-text-dark truncate">
                       {n.sender?.fullName || typeLabel[n.type] || "Notification"}
                     </p>
-                    <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0">
+                    <span className="text-xs text-wa-muted dark:text-wa-muted-dark flex-shrink-0">
                       {formatConversationTimestamp(n.createdAt)}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                  <p className="text-xs text-wa-muted dark:text-wa-muted-dark truncate mt-0.5">
                     {n.text || typeLabel[n.type] || ""}
                   </p>
                 </div>
                 {!n.isRead && (
-                  <span className="w-2 h-2 rounded-full bg-indigo-600 flex-shrink-0 mt-1.5" />
+                  <span className="w-2 h-2 rounded-full bg-wa-badge flex-shrink-0 mt-1.5" />
                 )}
               </button>
             ))

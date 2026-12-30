@@ -21,8 +21,8 @@ export default function Avatar({ src, name = "?", size = 40, isOnline, className
       )}
       {isOnline !== undefined && (
         <span
-          className={`absolute bottom-0 right-0 rounded-full border-2 border-white dark:border-gray-900 ${
-            isOnline ? "bg-emerald-500" : "bg-gray-300 dark:bg-gray-600"
+          className={`absolute bottom-0 right-0 rounded-full border-2 border-wa-panel dark:border-wa-panel-dark ${
+            isOnline ? "bg-wa-badge" : "bg-gray-300 dark:bg-gray-600"
           }`}
           style={{ width: size * 0.28, height: size * 0.28 }}
         />

@@ -47,7 +47,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950 transition-theme">
+    <div className="flex-1 overflow-y-auto bg-wa-header dark:bg-wa-panel-dark transition-theme">
       <div className="max-w-lg mx-auto px-6 py-8">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-gray-500 dark:text-gray-400 text-sm mb-6 hover:text-gray-700 dark:hover:text-gray-200">
           <ArrowLeft size={16} /> Back
@@ -61,7 +61,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <form onSubmit={handleProfileSave} className="space-y-4 bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-100 dark:border-gray-800 mb-6">
+        <form onSubmit={handleProfileSave} className="space-y-4 bg-wa-panel dark:bg-wa-panel-dark p-6 rounded-2xl border border-wa-border dark:border-wa-border-dark mb-6">
           <h3 className="font-medium text-gray-900 dark:text-gray-100 text-sm">Profile</h3>
           <Input
             label="Full name"
@@ -79,7 +79,7 @@ export default function SettingsPage() {
           </Button>
         </form>
 
-        <form onSubmit={handlePasswordChange} className="space-y-4 bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-100 dark:border-gray-800">
+        <form onSubmit={handlePasswordChange} className="space-y-4 bg-wa-panel dark:bg-wa-panel-dark p-6 rounded-2xl border border-wa-border dark:border-wa-border-dark">
           <h3 className="font-medium text-gray-900 dark:text-gray-100 text-sm">Change password</h3>
           <Input
             label="Current password"

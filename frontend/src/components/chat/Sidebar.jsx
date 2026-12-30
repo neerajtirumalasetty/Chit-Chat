@@ -43,50 +43,50 @@ export default function Sidebar() {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transition-theme">
+    <div className="w-full h-full flex flex-col bg-wa-panel dark:bg-wa-panel-dark border-r border-wa-border dark:border-wa-border-dark transition-theme">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-wa-border dark:border-wa-border-dark">
         <div className="flex items-center gap-2">
           <Avatar src={user?.profilePic} name={user?.fullName} size={36} />
-          <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{user?.fullName}</span>
+          <span className="font-semibold text-wa-text dark:text-wa-text-dark text-sm">{user?.fullName}</span>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => setShowNotifications(true)}
-            className="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+            className="relative p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark"
             title="Notifications"
           >
             <Bell size={18} />
             {unreadNotificationCount > 0 && (
-              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-semibold leading-none">
+              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 flex items-center justify-center rounded-full bg-wa-badge text-white text-[10px] font-semibold leading-none">
                 {unreadNotificationCount > 9 ? "9+" : unreadNotificationCount}
               </span>
             )}
           </button>
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+            className="p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark"
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button
             onClick={() => setShowNewChat(true)}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+            className="p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark"
             title="New conversation"
           >
             <Edit size={18} />
           </button>
           <button
             onClick={() => navigate("/settings")}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+            className="p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark"
             title="Settings"
           >
             <Settings size={18} />
           </button>
           <button
             onClick={handleLogout}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400"
+            className="p-2 rounded-full hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-muted dark:text-wa-muted-dark"
             title="Log out"
           >
             <LogOut size={18} />
@@ -105,11 +105,11 @@ export default function Sidebar() {
         )}
 
         {!isLoading && conversationsError && conversations.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center px-6 text-gray-400 dark:text-gray-500">
+          <div className="flex flex-col items-center justify-center h-full text-center px-6 text-wa-muted dark:text-wa-muted-dark">
             <p className="text-sm">Couldn&apos;t load conversations.</p>
             <button
               onClick={loadConversations}
-              className="mt-2 px-4 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 transition-colors"
+              className="mt-2 px-4 py-1.5 rounded-full bg-wa-green text-white text-xs font-medium hover:bg-wa-green-dark transition-colors"
             >
               Retry
             </button>
@@ -117,7 +117,7 @@ export default function Sidebar() {
         )}
 
         {!isLoading && !conversationsError && conversations.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center px-6 text-gray-400 dark:text-gray-500">
+          <div className="flex flex-col items-center justify-center h-full text-center px-6 text-wa-muted dark:text-wa-muted-dark">
             <p className="text-sm">No conversations yet.</p>
             <p className="text-xs mt-1">Tap the pencil icon to start one.</p>
           </div>
@@ -133,28 +133,28 @@ export default function Sidebar() {
             <button
               key={conv._id}
               onClick={() => navigate(`/chat/${conv._id}`)}
-              className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors ${
-                activeId === conv._id ? "bg-indigo-50 dark:bg-indigo-950/40" : ""
+              className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-wa-hover dark:hover:bg-wa-hover-dark transition-colors ${
+                activeId === conv._id ? "bg-wa-selected dark:bg-wa-selected-dark" : ""
               }`}
             >
               <Avatar src={avatar} name={name} size={48} isOnline={isOnline} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <p className={`text-sm truncate ${unreadCount > 0 ? "font-semibold text-gray-900 dark:text-gray-100" : "font-medium text-gray-900 dark:text-gray-100"}`}>{name}</p>
+                  <p className={`text-sm truncate ${unreadCount > 0 ? "font-semibold text-wa-text dark:text-wa-text-dark" : "font-medium text-wa-text dark:text-wa-text-dark"}`}>{name}</p>
                   <span className="flex items-center flex-shrink-0 ml-2">
                     {conv.lastMessageAt && (
-                      <span className="text-xs text-gray-400 dark:text-gray-500">
+                      <span className={`text-xs ${unreadCount > 0 ? "text-wa-green font-medium" : "text-wa-muted dark:text-wa-muted-dark"}`}>
                         {formatConversationTimestamp(conv.lastMessageAt)}
                       </span>
                     )}
                     {unreadCount > 0 && (
-                      <span className="ml-2 min-w-[20px] h-5 px-1.5 flex items-center justify-center rounded-full bg-indigo-600 text-white text-xs font-medium">
+                      <span className="ml-2 min-w-[20px] h-5 px-1.5 flex items-center justify-center rounded-full bg-wa-badge text-white text-xs font-medium">
                         {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     )}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate flex items-center gap-1">
+                <p className="text-xs text-wa-muted dark:text-wa-muted-dark truncate flex items-center gap-1">
                   {isMuted && <span>🔇</span>}
                   {conv.lastMessage?.isDeletedForEveryone
                     ? "This message was deleted"

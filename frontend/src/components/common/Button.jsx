@@ -1,7 +1,7 @@
 const VARIANTS = {
-  primary: "bg-indigo-600 hover:bg-indigo-700 text-white",
-  secondary: "bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200",
-  ghost: "hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300",
+  primary: "bg-wa-green hover:bg-wa-green-dark text-white",
+  secondary: "bg-wa-header hover:bg-wa-selected dark:bg-wa-input-dark dark:hover:bg-wa-selected-dark text-wa-text dark:text-wa-text-dark",
+  ghost: "hover:bg-wa-hover dark:hover:bg-wa-hover-dark text-wa-text dark:text-wa-text-dark",
   danger: "bg-red-600 hover:bg-red-700 text-white",
 };
 

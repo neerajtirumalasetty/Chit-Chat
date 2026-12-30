@@ -256,20 +256,20 @@ export default function ChatWindow() {
 
   if (!conversation) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-3 text-gray-400 dark:text-gray-500 text-sm">
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 text-wa-muted dark:text-wa-muted-dark text-sm">
         {conversationLoadError ? (
           <>
             <p>Couldn&apos;t load this conversation.</p>
             <button
               onClick={() => setConversationLoadError(false)}
-              className="px-4 py-2 rounded-full bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
+              className="px-4 py-2 rounded-full bg-wa-green text-white text-sm font-medium hover:bg-wa-green-dark transition-colors"
             >
               Retry
             </button>
           </>
         ) : (
           <>
-            <div className="w-6 h-6 border-2 border-gray-300 dark:border-gray-600 border-t-indigo-600 rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-wa-border dark:border-wa-border-dark border-t-wa-green rounded-full animate-spin" />
             <p>Loading conversation...</p>
           </>
         )}
@@ -278,7 +278,7 @@ export default function ChatWindow() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-gray-50 dark:bg-gray-950 transition-theme">
+    <div className="flex-1 flex flex-col h-full wa-chat-pattern transition-theme">
       <ChatHeader
         conversation={conversation}
         currentUserId={currentUser._id}

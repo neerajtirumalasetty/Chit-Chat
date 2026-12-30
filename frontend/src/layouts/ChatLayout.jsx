@@ -9,7 +9,7 @@ export default function ChatLayout() {
   const showSidebarOnMobile = !conversationId;
 
   return (
-    <div className="h-screen flex overflow-hidden bg-white dark:bg-gray-900 transition-theme">
+    <div className="h-screen flex overflow-hidden bg-wa-panel dark:bg-wa-panel-dark transition-theme">
       <div className={`${showSidebarOnMobile ? "flex" : "hidden"} sm:flex w-full sm:w-80 flex-shrink-0`}>
         <Sidebar />
       </div>
